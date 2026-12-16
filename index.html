@@ -48,7 +48,10 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .mm{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;text-align:center;font-size:12px}
 .mm i{font-style:normal;padding:4px 0;border-radius:3px;cursor:pointer}.mm i.has{background:var(--hi);font-weight:bold}.mm i.today{outline:1px solid var(--acc)}
-.mt{font-weight:bold;color:var(--acc);cursor:pointer;margin-bottom:3px}.mm i.sel{background:var(--acc);color:#fff;font-weight:bold}#sy{flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}#sy input{padding:7px;border:1px solid var(--line);background:transparent;border-radius:6px;flex:1 1 170px;min-width:0}
+.mt{font-weight:bold;color:var(--acc);cursor:pointer;margin-bottom:3px}.mm i.sel{background:var(--acc);color:#fff;font-weight:bold}#remmsg{flex-direction:column;gap:6px;padding:8px 12px;background:var(--acc);color:#fff}#remmsg button{color:#fff;border-color:#fff}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.chip button{border:0;border-radius:0}.ntitle{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;font-weight:bold;color:var(--acc);font-size:14px;padding:4px 2px;min-width:0}
+.sec{border-radius:8px;padding:10px;margin-bottom:12px}.sec.tasks{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--paper))}.sec.appts{border:1px solid var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--paper));margin-bottom:0}.sec.appts h2{color:var(--ink);border-bottom-color:var(--ink)}.nbox{margin-bottom:8px}
+#sy{flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}#sy input{padding:7px;border:1px solid var(--line);background:transparent;border-radius:6px;flex:1 1 170px;min-width:0}
 #bk{flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .wkn{font-size:12px;color:var(--mut);text-align:center;padding-top:6px;cursor:pointer}.mm i.wk{color:var(--mut);font-size:10px}
 .ink-tools{margin:0}.trow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.rtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:start;margin:6px 0}.ink-tools button{font-size:12px;padding:3px 7px;min-height:30px}.ink-tools button span{width:11px!important;height:11px!important}.mm.big i{padding:3px 0;font-size:12px}
@@ -59,6 +62,7 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 </header>
 <div id="theme" style="display:none"></div>
 <div id="impmsg" style="display:none"></div>
+<div id="remmsg" style="display:none"></div>
 <div id="bk" style="display:none"></div>
 <div id="sy" style="display:none"></div>
 <div id="banner"><span>Tap a date to move the task there</span><button data-act="cancel">Cancel</button></div>
@@ -67,9 +71,9 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 let S={tasks:[],appt:{},notes:{},ink:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fp')||'{}'))}catch(e){}
-S.theme=S.theme||{};S.cal=S.cal||[];S.rec=S.rec||[];
+S.theme=S.theme||{};S.cal=S.cal||[];S.rec=S.rec||[];S.nn=S.nn||{};S.nh=S.nh||{};S.dtg=S.dtg||{};
 (()=>{const c={};S.tasks.slice().sort((a,b)=>a.id-b.id).forEach(t=>{if(t.num==null){const k=t.date+t.pri;c[k]=(c[k]||0)+1;t.num=c[k]}})})();
-const saveRaw=()=>{try{localStorage.setItem('fp',JSON.stringify(S))}catch(e){}};const save=()=>{saveRaw();if(typeof syncSoon==='function')syncSoon()};
+const saveRaw=()=>{try{localStorage.setItem('fp',JSON.stringify(S))}catch(e){}};const save=()=>{saveRaw();if(typeof syncSoon==='function')syncSoon();if(typeof remSoon==='function')remSoon()};
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -77,31 +81,31 @@ const addM=(s,n)=>{const d=parse(s);d.setDate(1);d.setMonth(d.getMonth()+n);retu
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mon=s=>add(s,-parse(s).getDay());
 const TODAY=ymd(new Date());
-let view='day',cur=TODAY,moving=null,finger=true,erase=false,hl=false,hlColor='#ffe34d',hlMenu=false,penMenu=false,lastPen=0,penColor='#111111',tagSel=null,tagFilter=null,pick=null,recOpen=null,recDraft=null,addPri='A',addNum=0;
+let view='day',cur=TODAY,moving=null,finger=true,erase=false,hl=false,hlColor='#ffe34d',hlMenu=false,penMenu=false,lastPen=0,penColor='#111111',tagSel=null,tagFilter=null,pick=null,recOpen=null,recDraft=null,tagsOpen=false,tagArm=null,remFor=null,addPri='A',addNum=0;
 const SYM={'':'□',prog:'•',done:'✓',del:'✗'},NEXT={'':'prog',prog:'done',done:'del',del:''};
 const fmt=(s,o)=>parse(s).toLocaleDateString(undefined,o);
 const tasksOn=d=>S.tasks.filter(t=>t.date===d).sort((a,b)=>a.pri.localeCompare(b.pri)||(a.num||0)-(b.num||0)||String(a.id).localeCompare(String(b.id)));
 const nextNum=(d,p)=>Math.min(12,S.tasks.filter(t=>t.date===d&&t.pri===p).reduce((m,t)=>Math.max(m,t.num||0),0)+1);
 const prOpts=v=>['A','B','C'].flatMap(p=>[...Array(12)].map((_,i)=>p+(i+1))).map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
 function labels(d){return tasksOn(d).map(t=>[t,t.pri+t.num])}
-function render(){genRec();
+function render(){genRec();remBar();
  $('#tabs').innerHTML=['year','month','week','day','tags'].map(v=>`<button data-view="${v}" class="${v===view?'on':''}">${v==='tags'?'#Tags':v[0].toUpperCase()+v.slice(1)}</button>`).join('');
  $('#banner').style.display=moving?'flex':'none';
- const T={year:()=>parse(cur).getFullYear(),month:()=>fmt(cur,{month:'short',year:'numeric'}),week:()=>{const a=mon(cur),b=add(a,6),A=parse(a),B=parse(b);return 'Wk '+wk(a)+' · '+fmt(a,{month:'short',day:'numeric'})+' – '+(A.getMonth()===B.getMonth()?B.getDate():fmt(b,{month:'short',day:'numeric'}))+', '+B.getFullYear()},day:()=>fmt(cur,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),tags:()=>tagSel||'Tags'};
+ const T={year:()=>parse(cur).getFullYear(),month:()=>fmt(cur,{month:'short',year:'numeric'}),week:()=>{const a=mon(cur),b=add(a,6),A=parse(a),B=parse(b);return 'Wk '+wk(a)+' · '+fmt(a,{month:'short',day:'numeric'})+' – '+(A.getMonth()===B.getMonth()?B.getDate():fmt(b,{month:'short',day:'numeric'}))+', '+B.getFullYear()},day:()=>fmt(cur,{weekday:'short'})+' - '+fmt(cur,{month:'short',day:'numeric',year:'numeric'}),tags:()=>tagSel||'Tags'};
  $('#title').textContent=T[view]();
  $('#main').innerHTML={year:vYear,month:vMonth,week:vWeek,day:vDay,tags:vTags}[view]();
  if(view==='day')initInk();
 }
-function taskRow([t,l]){return `<div class="task ${t.st}" draggable="true" data-id="${t.id}"><button class="st" data-act="st" data-id="${t.id}">${SYM[t.st]}</button><select data-act="tl" data-id="${t.id}" title="Priority">${prOpts(l)}</select><input data-act="tx" data-id="${t.id}" value="${esc(t.text)}">${t.rid?`<button data-act="recinfo" data-id="${t.id}" title="Repeating task">🔁</button>`:''}<button data-act="tgp" data-id="${t.id}" title="Add a #tag">#</button><button data-act="tom" data-id="${t.id}" title="Move to tomorrow">→</button><button data-act="mv" data-id="${t.id}" title="Move to another date">⇄</button><button data-act="rm" data-id="${t.id}" title="Delete">✕</button></div>`}
+function taskRow([t,l]){return `<div class="task ${t.st}" draggable="true" data-id="${t.id}"><button class="st" data-act="st" data-id="${t.id}">${SYM[t.st]}</button><select data-act="tl" data-id="${t.id}" title="Priority">${prOpts(l)}</select><input data-act="tx" data-id="${t.id}" value="${esc(t.text)}"><button data-act="rem" data-id="${t.id}" class="${t.rem&&!t.remOff?'on':''}" title="${t.rem?'Reminder: '+esc(remFmt(t)):'Add a reminder'}">🔔${t.rem?' '+esc(remShort(t)):''}</button>${t.rid?`<button data-act="recinfo" data-id="${t.id}" title="Repeating task">🔁</button>`:''}<button data-act="tgp" data-id="${t.id}" title="Add a #tag">#</button><button data-act="tom" data-id="${t.id}" title="Move to tomorrow">→</button><button data-act="mv" data-id="${t.id}" title="Move to another date">⇄</button><button data-act="rm" data-id="${t.id}" title="Delete">✕</button></div>`}
 function vDay(){
  const hrs=[],cd=calOn(cur),inR=x=>x.s&&+x.s.slice(0,2)>=7&&+x.s.slice(0,2)<=20;for(let h=7;h<=20;h++){const k=cur+' '+h;hrs.push(`<div class="hr"><span>${h%12||12}:00 ${h<12?'am':'pm'}</span><div style="flex:1;min-width:0">${cd.filter(x=>inR(x)&&+x.s.slice(0,2)===h).map(evH).join('')}<input data-act="ap" data-k="${k}" value="${esc(S.appt[k]||'')}" style="width:100%"></div></div>`)}
- return `<div class="spread" style="--lf:${S.split||50}fr;--rf:${100-(S.split||50)}fr"><section class="page" data-date="${cur}"><h2 style="font-size:19px">Daily Tasks <span style="float:right;text-transform:none;color:var(--mut);font-size:14px;font-weight:normal">Wk ${wk(mon(cur))}</span></h2>${labels(cur).map(taskRow).join('')||'<p style="color:var(--mut)">No tasks yet.</p>'}
- <div class="add"><select data-act="pri">${['A','B','C'].map(p=>`<option ${p===addPri?'selected':''}>${p}</option>`).join('')}</select><select data-act="num">${[...Array(12)].map((_,i)=>`<option ${i+1===(addNum||nextNum(cur,addPri))?'selected':''}>${i+1}</option>`).join('')}</select><input id="newt" placeholder="New task…" data-act="new"><button data-act="tgp" data-id="new" title="Add a #tag">#</button><button data-act="recopen" class="${recDraft?'on':''}" title="Make this task repeat">🔁 Recurring</button><button data-act="addbtn">Add</button></div>${pick!=null?tagPicker():''}${recOpen?recPanel():''}
- <h2 style="margin-top:14px">Appointment Schedule</h2>${cd.filter(x=>!inR(x)).map(evH).join('')}${hrs.join('')}</section>
+ return `<div class="spread" style="--lf:${S.split||50}fr;--rf:${100-(S.split||50)}fr"><section class="page" data-date="${cur}"><div class="sec tasks"><h2 style="font-size:19px">Daily Tasks <span style="float:right;text-transform:none;color:var(--mut);font-size:14px;font-weight:normal">Wk ${wk(mon(cur))}</span></h2>${labels(cur).map(taskRow).join('')||'<p style="color:var(--mut)">No tasks yet.</p>'}
+ <div class="add"><select data-act="pri">${['A','B','C'].map(p=>`<option ${p===addPri?'selected':''}>${p}</option>`).join('')}</select><select data-act="num">${[...Array(12)].map((_,i)=>`<option ${i+1===(addNum||nextNum(cur,addPri))?'selected':''}>${i+1}</option>`).join('')}</select><input id="newt" placeholder="New task…" data-act="new"><button data-act="tgp" data-id="new" title="Add a #tag">#</button><button data-act="recopen" class="${recDraft?'on':''}" title="Make this task repeat">🔁 Recurring</button><button data-act="addbtn">Add</button></div>${pick!=null&&!String(pick).startsWith('note')&&pick!=='day'?tagPicker():''}${recOpen?recPanel():''}${remFor?remPanel():''}
+ </div><div class="sec appts"><h2 style="margin-top:0">Appointment Schedule</h2>${cd.filter(x=>!inR(x)).map(evH).join('')}${hrs.join('')}</div></section>
  <div class="divider" title="Drag to resize · double-click to reset"><i></i></div><section class="page"><h2 style="font-size:19px">Daily Record of Events</h2>
  <div class="rtop"><div class="ink-tools" style="display:flex;flex-direction:column;align-items:center;align-self:center;gap:6px"><div class="trow"><span style="position:relative"><button data-act="pen" class="${erase||hl?'':'on'}">✎ Pen <span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid var(--line);background:${penColor}"></span> ▾</button>${penMenu?`<div style="position:absolute;top:100%;left:0;z-index:6;margin-top:4px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;gap:8px;box-shadow:0 3px 10px #0004">${[['#111111','Black'],['#1f4fd8','Blue'],['#d62828','Red'],['#1e8e3e','Green']].map(([c,n])=>`<button data-act="penc" data-c="${c}" title="${n}" style="background:${c};width:36px;height:36px;padding:0;${penColor===c?'outline:3px solid var(--acc)':''}"></button>`).join('')}</div>`:''}</span><span style="position:relative"><button data-act="hlt" class="${hl?'on':''}">🖍 Highlighter <span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid var(--line);background:${hlColor}"></span> ▾</button>${hlMenu?`<div style="position:absolute;top:100%;left:0;z-index:6;margin-top:4px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;gap:8px;box-shadow:0 3px 10px #0004">${['#ffe34d','#7dff8a','#ff9ecb','#7cc4ff','#ffb347'].map(c=>`<button data-act="hlc" data-c="${c}" title="Highlighter color" style="background:${c};width:36px;height:36px;padding:0;${hlColor===c?'outline:3px solid var(--acc)':''}"></button>`).join('')}</div>`:''}</span></div><div class="trow"><button data-act="era" class="${erase?'on':''}">⌫ Eraser</button><button data-act="undo">↶ Undo</button><button data-act="clr">Clear</button></div></div>${miniCal()}</div>
  <div class="ink"><canvas id="cv"></canvas></div>
- <textarea data-act="note" placeholder="Typed notes…">${esc(S.notes[cur]||'')}</textarea><h2 style="margin-top:10px">#Tags <button data-act="tgp" data-id="note" style="float:right;text-transform:none">+ Tag the note</button></h2><div class="tools">${dayTags(cur)}</div></section></div>`}
+ ${notesHtml()}${dayTagsHtml()}</section></div>`}
 function mini(d){return calOn(d).map(x=>`<div class="mini" style="color:var(--acc)">🗓 ${x.s?t12(x.s)+' ':''}${esc(x.t)}</div>`).join('')+shown(d).map(([t,l])=>`<div class="mini ${t.st}" draggable="true" data-id="${t.id}">${SYM[t.st]} ${l} ${esc(t.text)}</div>`).join('')}
 function vWeek(){const m=mon(cur);let o=filterBar()+'<div class="week">';
  for(let i=0;i<7;i++){const d=add(m,i);o+=`<div class="col ${d===TODAY?'today':''}" data-date="${d}"><h3 data-open="${d}">${fmt(d,{weekday:'short',month:'short',day:'numeric'})}</h3>${mini(d)}</div>`}
@@ -132,6 +136,19 @@ document.addEventListener('click',e=>{
   else if(act==='tom'){moveTask(id,add(cur,1));render()}
   else if(act==='mv'){moving=id;if(view==='day')view='week';render()}
   else if(act==='imp'){$('#icsf').click()}
+  else if(act==='rem')rr(()=>{remFor=remFor==id?null:id});
+  else if(act==='remclose')rr(()=>{remFor=null});
+  else if(act==='remq'){const x=new Date();if(a.dataset.q==='1h')x.setHours(x.getHours()+1);else{x.setDate(x.getDate()+1);x.setHours(9,0,0,0)}$('#remd').value=ymd(x);$('#remt').value=pad(x.getHours())+':'+pad(x.getMinutes())}
+  else if(act==='remset'){const d=$('#remd').value,tm=$('#remt').value,t=S.tasks.find(x=>x.id==remFor);if(!d||!tm)return remMsg('Pick a date and a time first.');if(t){t.rem=d+'T'+tm;t.remOff=false;remFor=null;save();render();askNotif();remSync(true)}}
+  else if(act==='remclr'){const t=S.tasks.find(x=>x.id==remFor);if(t){delete t.rem;delete t.remOff;remFor=null;save();render()}}
+  else if(act==='remok'){const t=S.tasks.find(x=>x.id==id);if(t){t.remOff=true;save();render()}}
+  else if(act==='remsnz'){const t=S.tasks.find(x=>x.id==id);if(t){const x=new Date(Date.now()+600000);t.rem=ymd(x)+'T'+pad(x.getHours())+':'+pad(x.getMinutes());t.remOff=false;save();render()}}
+  else if(act==='remgo'){const t=S.tasks.find(x=>x.id==id);if(t){cur=t.date;view='day';render()}}
+  else if(act==='tagsbox'){tagsOpen=!tagsOpen;if(!tagsOpen&&pick==='day')pick=null;render()}
+  else if(act==='tagdel'){removeTag(a.dataset.t,cur);render()}
+  else if(act==='tagdelall'){const t=a.dataset.t;if(tagArm===t){removeTag(t,null);tagArm=null;tagSel=null}else tagArm=t;render()}
+  else if(act==='addnote'){const n=noteCount(cur);if(n<6){S.nn[cur]=n+1;save();render()}}
+  else if(act==='rmnote'){const n=noteCount(cur);if(n>1&&!S.notes[nk(cur,n)]){S.nn[cur]=n-1;save();render()}}
   else if(act==='recopen')rr(()=>{if(recOpen==='new')recOpen=null;else{recOpen='new';recDraft=recDraft||{freq:'w',iv:1,dow:[parse(cur).getDay()],until:''}}});
   else if(act==='recinfo')rr(()=>{const t=S.tasks.find(x=>x.id==id);recOpen=(t&&recOpen!==t.rid)?t.rid:null});
   else if(act==='rd')rr(()=>{const i=+a.dataset.d,k=recDraft.dow.indexOf(i);if(k>=0){if(recDraft.dow.length>1)recDraft.dow.splice(k,1)}else recDraft.dow.push(i)});
@@ -175,7 +192,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const a=e.target.dataset.act,id=e.target.dataset.id;
  if(a==='tx'){S.tasks.find(x=>x.id==id).text=e.target.value;save()}
  else if(a==='ap'){S.appt[e.target.dataset.k]=e.target.value;save()}
- else if(a==='note'){S.notes[cur]=e.target.value;save()}
+ else if(a==='nt'){S.nh=S.nh||{};S.nh[nk(cur,+e.target.dataset.n||1)]=e.target.value.trim()?e.target.value:'';save()}
+ else if(a==='note'){S.notes[nk(cur,+e.target.dataset.n||1)]=e.target.value;save()}
  else if(a==='tl'){const t=S.tasks.find(x=>x.id==id),v=e.target.value;t.pri=v[0];t.num=+v.slice(1);save();render()}
  else if(a==='pri'){const v=$('#newt').value;addPri=e.target.value;addNum=0;render();$('#newt').value=v}
  else if(a==='num')addNum=+e.target.value;
@@ -214,15 +232,16 @@ function showTheme(){const cs=getComputedStyle(document.documentElement);$('#the
 document.addEventListener('input',e=>{if(e.target.dataset.act==='col'){S.theme[e.target.dataset.var]=e.target.value;save();applyTheme();if(view==='day')initInk()}});
 const TAG=/#[\p{L}\p{N}_-]+/gu;
 const tagsOf=x=>[...new Set((x.match(TAG)||[]).map(s=>s.toLowerCase()))];
-function allItems(){const o=[];S.tasks.forEach(t=>o.push({d:t.date,k:'Task '+t.pri+t.num,x:t.text}));Object.entries(S.appt).forEach(([k,v])=>{const[d,h]=k.split(' ');o.push({d,k:(h%12||12)+(h<12?'am':'pm'),x:v})});Object.entries(S.notes).forEach(([d,v])=>o.push({d,k:'Note',x:v}));S.cal.forEach(c=>o.push({d:c.d,k:'Meeting',x:c.t}));return o.filter(i=>i.x)}
+function allItems(){const o=[];S.tasks.forEach(t=>o.push({d:t.date,k:'Task '+t.pri+t.num,x:t.text}));Object.entries(S.appt).forEach(([k,v])=>{const[d,h]=k.split(' ');o.push({d,k:(h%12||12)+(h<12?'am':'pm'),x:v})});Object.entries(S.notes).forEach(([key,v])=>{const[d,n]=key.split('#');o.push({d,k:n?'Note '+n:'Note',x:v})});S.cal.forEach(c=>o.push({d:c.d,k:'Meeting',x:c.t}));Object.entries(S.nh||{}).forEach(([key,v])=>{const[d,n]=key.split('#');o.push({d,k:'Note title'+(n?' '+n:''),x:v})});Object.entries(S.dtg||{}).forEach(([d,a])=>(a||[]).forEach(t=>o.push({d,k:'Day tag',x:t})));return o.filter(i=>i.x)}
 const dayTags=d=>[...new Set(allItems().filter(i=>i.d===d).flatMap(i=>tagsOf(i.x)))].map(t=>`<button data-tag="${esc(t)}">${esc(t)}</button>`).join('')||'<span style="color:var(--mut)">Type #tags in tasks, appointments or notes</span>';
 const shown=d=>labels(d).filter(([t])=>!tagFilter||tagsOf(t.text).includes(tagFilter));
 function filterBar(){const ks=[...new Set(allItems().flatMap(i=>tagsOf(i.x)))].sort();if(!ks.length)return'';return `<div class="tools" style="margin:0 0 8px"><strong>Filter by tag:</strong><button data-f="" class="${tagFilter?'':'on'}">All</button>${ks.map(t=>`<button data-f="${esc(t)}" class="${t===tagFilter?'on':''}">${esc(t)}</button>`).join('')}</div>`}
 function tagPicker(){const have=[...new Set(allItems().flatMap(i=>tagsOf(i.x)))],def=['#work','#home','#call','#email','#errand','#idea','#waiting'],all=[...new Set([...have,...def])];
  return `<div class="tools" style="background:var(--hi);padding:6px;border-radius:6px"><strong>Add tag:</strong>${all.map(t=>`<button data-act="ptag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<input id="newtag" placeholder="new tag" style="width:110px;padding:6px;border:1px solid var(--line);background:transparent;border-radius:6px"><button data-act="ptagnew">Add</button><button data-act="pclose">Done</button></div>`}
 function applyTag(tag){tag=tag.trim().replace(/^#*/,'#').replace(/\s+/g,'-');if(tag==='#')return;const has=x=>tagsOf(x).includes(tag.toLowerCase());
+ if(pick==='day'){S.dtg=S.dtg||{};const a=S.dtg[cur]||[],tl=tag.toLowerCase();if(!a.includes(tl))S.dtg[cur]=a.concat(tl);save();render();return}
  if(pick==='new'){const i=$('#newt');if(!has(i.value))i.value=(i.value.trim()+' '+tag).trim();i.focus();return}
- if(pick==='note'){const n=S.notes[cur]||'';if(!has(n))S.notes[cur]=(n.trim()+' '+tag).trim()}
+ if(typeof pick==='string'&&pick.startsWith('note')){const key=nk(cur,+pick.slice(4)||1),n=S.notes[key]||'';if(!has(n))S.notes[key]=(n.trim()+' '+tag).trim()}
  else{const t=S.tasks.find(x=>x.id==pick);if(t&&!has(t.text))t.text=(t.text.trim()+' '+tag).trim()}
  save();render()}
 const calOn=d=>S.cal.filter(x=>x.d===d).sort((a,b)=>(a.s||'').localeCompare(b.s||''));
@@ -306,7 +325,7 @@ function bkLoad(text,mode){let b;try{b=JSON.parse(text)}catch(e){return bkMsg('T
  if(mode==='replace'){const keep=S.cal.filter(x=>x.src==='dev'),dv=S.devOn,lb=S.lastBackup;S=Object.assign({tasks:[],appt:{},notes:{},ink:{},cal:[],theme:{}},d);S.cal=(S.cal||[]).concat(keep);S.devOn=dv;S.lastBackup=lb;S.theme=S.theme||{};save();applyTheme();render();showBk();return bkMsg('Restored your backup from '+(b.saved||'').slice(0,10)+'.')}
  let n=0;const ids=new Set(S.tasks.map(t=>t.id));(d.tasks||[]).forEach(t=>{if(!ids.has(t.id)){S.tasks.push(t);n++}});(d.rec||[]).forEach(x=>{S.rec=S.rec||[];if(!S.rec.some(y=>y.id===x.id)){S.rec.push(x);n++}});
  Object.entries(d.appt||{}).forEach(([k,v])=>{if(v&&!S.appt[k]){S.appt[k]=v;n++}});
- Object.entries(d.notes||{}).forEach(([k,v])=>{if(v&&!S.notes[k]){S.notes[k]=v;n++}});
+ Object.entries(d.notes||{}).forEach(([k,v])=>{if(v&&!S.notes[k]){S.notes[k]=v;n++}});Object.entries(d.nh||{}).forEach(([k,v])=>{S.nh=S.nh||{};if(v&&!S.nh[k]){S.nh[k]=v;n++}});Object.entries(d.dtg||{}).forEach(([k,v])=>{S.dtg=S.dtg||{};const a=S.dtg[k]||[],ad=(v||[]).filter(x=>!a.includes(x));if(ad.length){S.dtg[k]=a.concat(ad);n+=ad.length}});
  Object.entries(d.ink||{}).forEach(([k,v])=>{if(v&&v.length&&!(S.ink[k]||[]).length){S.ink[k]=v;n++}});
  const have=new Set(S.cal.map(c=>c.d+c.s+c.t));(d.cal||[]).forEach(c=>{if(!have.has(c.d+c.s+c.t)){S.cal.push(c);n++}});
  save();render();showBk();bkMsg(n?'Merged. Added '+n+' things that were missing on this device.':'Nothing new to add: this device already has everything in that backup.')}
@@ -318,7 +337,7 @@ const saveSy=()=>{try{localStorage.setItem('fp_sync',JSON.stringify(SY))}catch(e
 const syMsg=m=>{SY.msg=m;const el=$('#sys');if(el)el.textContent=m};
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length};
-function syRecs(){const r={};S.tasks.forEach(t=>{r['t:'+t.id]=stable(t)});(S.rec||[]).forEach(x=>{r['r:'+x.id]=stable(x)});Object.entries(S.appt).forEach(([k,v])=>{if(v)r['a:'+k]=stable(v)});Object.entries(S.notes).forEach(([k,v])=>{if(v)r['n:'+k]=stable(v)});Object.entries(S.ink).forEach(([k,v])=>{if(v&&v.length)r['i:'+k]=stable(v)});return r}
+function syRecs(){const r={};S.tasks.forEach(t=>{r['t:'+t.id]=stable(t)});(S.rec||[]).forEach(x=>{r['r:'+x.id]=stable(x)});Object.entries(S.nh||{}).forEach(([k,v])=>{if(v)r['h:'+k]=stable(v)});Object.entries(S.dtg||{}).forEach(([k,v])=>{if(v&&v.length)r['g:'+k]=stable(v)});Object.entries(S.appt).forEach(([k,v])=>{if(v)r['a:'+k]=stable(v)});Object.entries(S.notes).forEach(([k,v])=>{if(v)r['n:'+k]=stable(v)});Object.entries(S.ink).forEach(([k,v])=>{if(v&&v.length)r['i:'+k]=stable(v)});return r}
 function syScan(){const r=syRecs(),now=Date.now(),first=!SY.init,p={};
  for(const k in r){const h=hsh(r[k]),m=SY.meta[k];if(m&&!m.del&&m.h===h)continue;let s=SY.st[k];if(!s||s.h!==h)s=SY.st[k]={h,e:first?1:now};p[k]={v:r[k],del:false,e:s.e}}
  for(const k in SY.meta){const m=SY.meta[k];if(!m.del&&!(k in r)){let s=SY.st[k];if(!s||s.h!=='D')s=SY.st[k]={h:'D',e:first?1:now};p[k]={v:null,del:true,e:s.e}}}
@@ -327,7 +346,7 @@ function syScan(){const r=syRecs(),now=Date.now(),first=!SY.init,p={};
 function syApply(k,v,del){const t=k[0],id=k.slice(2);
  if(t==='t'){const i=S.tasks.findIndex(x=>String(x.id)===id);if(del){if(i>=0)S.tasks.splice(i,1)}else{const o=JSON.parse(v);if(i>=0)S.tasks[i]=o;else S.tasks.push(o)}}
  else if(t==='r'){S.rec=S.rec||[];const i=S.rec.findIndex(x=>x.id===id);if(del){if(i>=0)S.rec.splice(i,1)}else{const o=JSON.parse(v);if(i>=0)S.rec[i]=o;else S.rec.push(o)}}
- else{const map={a:S.appt,n:S.notes,i:S.ink}[t];if(del)delete map[id];else map[id]=JSON.parse(v)}}
+ else{S.nh=S.nh||{};S.dtg=S.dtg||{};const map={a:S.appt,n:S.notes,i:S.ink,h:S.nh,g:S.dtg}[t];if(del)delete map[id];else map[id]=JSON.parse(v)}}
 async function sbFetch(path,opt={}){const c=SY.cfg,h=Object.assign({apikey:c.key,'Content-Type':'application/json'},opt.headers||{});if(opt.auth!==false&&SY.auth)h.Authorization='Bearer '+SY.auth.access;
  let r;try{r=await fetch(c.url+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined})}catch(e){throw new Error('No internet, the Project URL is not right, or this page is not allowed to connect. (The page hosted inside Claude cannot sync. Use the installed app or your own website.)')}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -348,7 +367,7 @@ async function syncNow(manual){if(!SY.auth||!SY.cfg||syBusy)return;syBusy=true;i
    (res||[]).forEach(x=>{if(x.updated_at>maxU)maxU=x.updated_at});
    b.forEach(x=>{SY.meta[x.key]={h:x.deleted?'':hsh(x.v),e:x.e,del:x.deleted};delete SY.st[x.key]});sent+=b.length}
   SY.last=maxU;SY.init=true;saveSy();
-  if(got){saveRaw();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))render()}
+  if(got){saveRaw();remSoon();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))render()}
   syMsg('Synced at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · sent '+sent+', received '+got)
  }catch(e){syMsg('Sync problem: '+((e&&e.message)||e));if(!SY.auth)showSy()}finally{syBusy=false}}
 function syncSoon(){if(!SY.auth)return;clearTimeout(syT1);syT1=setTimeout(()=>{syScan();saveSy()},1500);clearTimeout(syT2);syT2=setTimeout(()=>syncNow(false),5000)}
@@ -382,12 +401,57 @@ function recPanel(){const box='<div class="tools" style="background:var(--hi);pa
   return box+`<strong>🔁 Repeat</strong><select data-act="rf">${[['d','Daily'],['wd','Weekdays (Mon–Fri)'],['w','Weekly'],['m','Monthly'],['y','Yearly']].map(([v,n])=>`<option value="${v}" ${r.freq===v?'selected':''}>${n}</option>`).join('')}</select>${r.freq==='wd'?'':`<span>every</span><input data-act="rn" type="number" min="1" max="99" value="${r.iv}" style="width:58px"><span>${{d:'day(s)',w:'week(s)',m:'month(s)',y:'year(s)'}[r.freq]}</span>`}${r.freq==='w'?`<div style="width:100%;display:flex;gap:4px;flex-wrap:wrap">${DOWN.map((n,i)=>`<button data-act="rd" data-d="${i}" class="${r.dow.includes(i)?'on':''}" style="padding:3px 7px">${n}</button>`).join('')}</div>`:''}<label style="display:flex;gap:6px;align-items:center">Stop on <input data-act="ru" type="date" value="${r.until||''}" style="padding:4px"></label><button data-act="recclear">No repeat</button><button data-act="recdone">Done</button><div style="width:100%;color:var(--mut)">${esc(recText(r))}, starting ${esc(fmt(cur,{month:'short',day:'numeric'}))}. Type the task above, then press Add.</div></div>`}
  const s=S.rec.find(x=>x.id===recOpen);
  return box+`<strong>🔁 ${s?esc(recText(s)):'This repeat has ended'}</strong><button data-act="recstop" data-id="${esc(recOpen)}">Stop repeating</button><button data-act="recdone">Close</button><div style="width:100%;color:var(--mut)">“Stop repeating” removes the copies after the day you are viewing. Today’s and earlier copies stay.</div></div>`}
+const nk=(d,n)=>n>1?d+'#'+n:d;
+function noteCount(d){S.nn=S.nn||{};let n=Math.max(1,S.nn[d]||1);for(let i=2;i<=6;i++)if(S.notes[nk(d,i)]||(S.nh||{})[nk(d,i)])n=Math.max(n,i);return Math.min(6,n)}
+function notesHtml(){const n=noteCount(cur);let o='';
+ for(let i=1;i<=n;i++){const k=nk(cur,i);o+=`<div class="nbox"><div style="display:flex;justify-content:space-between;align-items:center"><input data-act="nt" data-n="${i}" class="ntitle" value="${esc((S.nh||{})[k]||'')}" placeholder="NOTES (tap to edit)"><span><button data-act="tgp" data-id="note${i}" title="Add a #tag" style="padding:1px 8px;min-height:26px">#</button>${i===n&&n>1&&!S.notes[k]&&!(S.nh||{})[k]?` <button data-act="rmnote" title="Remove this empty notes area" style="padding:1px 8px;min-height:26px">✕</button>`:''}</span></div><textarea data-act="note" data-n="${i}" placeholder="Typed notes: meeting, topic, who was there…">${esc(S.notes[k]||'')}</textarea></div>`}
+ return o+`<div class="tools" style="margin:6px 0"><button data-act="addnote" ${n>=6?'disabled':''}>+ Add Note</button></div>`+(String(pick).startsWith('note')?tagPicker():'')}
+function stripTag(x,tag){const lo=x.toLowerCase(),t=tag.toLowerCase(),isC=c=>/[\p{L}\p{N}_-]/u.test(c||'');let out='',i=0;while(i<x.length){if(lo.startsWith(t,i)&&!isC(x[i+t.length])){i+=t.length;continue}out+=x[i];i++}return out.replace(/ {2,}/g,' ').trim()}
+function removeTag(tag,date){const t=tag.toLowerCase(),inD=d=>!date||d===date;S.nh=S.nh||{};S.dtg=S.dtg||{};
+ S.tasks.forEach(k=>{if(inD(k.date)&&tagsOf(k.text).includes(t))k.text=stripTag(k.text,t)});
+ Object.keys(S.appt).forEach(k=>{if(inD(k.split(' ')[0])&&S.appt[k]&&tagsOf(S.appt[k]).includes(t))S.appt[k]=stripTag(S.appt[k],t)});
+ Object.keys(S.notes).forEach(k=>{if(inD(k.split('#')[0])&&S.notes[k]&&tagsOf(S.notes[k]).includes(t))S.notes[k]=stripTag(S.notes[k],t)});
+ Object.keys(S.nh).forEach(k=>{if(inD(k.split('#')[0])&&S.nh[k]&&tagsOf(S.nh[k]).includes(t))S.nh[k]=stripTag(S.nh[k],t)});
+ Object.keys(S.dtg).forEach(d=>{if(inD(d)){S.dtg[d]=S.dtg[d].filter(x=>x!==t);if(!S.dtg[d].length)delete S.dtg[d]}});
+ save()}
+function dayTagsHtml(){const its=allItems().filter(i=>i.d===cur),all=[...new Set(its.flatMap(i=>tagsOf(i.x)))].sort(),ed=new Set(its.filter(i=>i.k!=='Meeting').flatMap(i=>tagsOf(i.x)));
+ let o=`<div class="tools" style="margin:10px 0 0"><button data-act="tagsbox" class="${tagsOpen?'on':''}">#Tags (${all.length}) ${tagsOpen?'▴':'▾'}</button></div>`;
+ if(tagsOpen)o+=`<div class="tools" style="margin:6px 0">${all.map(t=>`<span class="chip"><button data-tag="${esc(t)}" title="Show everything with ${esc(t)}">${esc(t)}</button>${ed.has(t)?`<button data-act="tagdel" data-t="${esc(t)}" title="Remove ${esc(t)} from this day" style="padding:2px 8px">✕</button>`:''}</span>`).join('')||'<span style="color:var(--mut)">No tags on this day yet.</span>'}<button data-act="tgp" data-id="day">+ Add tag</button></div>${pick==='day'?tagPicker():''}`;
+ return o}
+const REMK='fp_rem';
+const remId=t=>{const s=String(t.id);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2000000000+1};
+const remTime=a=>a.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase();
+const remShort=t=>{const a=new Date(t.rem),d=ymd(a);return(d===t.date?'':fmt(d,{month:'short',day:'numeric'})+' ')+remTime(a)};
+const remFmt=t=>{const a=new Date(t.rem);return fmt(ymd(a),{weekday:'short',month:'short',day:'numeric'})+' '+remTime(a)};
+const remMsg=m=>{const el=$('#remm');if(el)el.textContent=m};
+function askNotif(){if(!isNat()&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}}
+function remDue(){const now=Date.now();return S.tasks.filter(t=>t.rem&&!t.remOff&&t.st!=='done'&&t.st!=='del'&&new Date(t.rem).getTime()<=now)}
+function remBar(){const el=$('#remmsg');if(!el)return;const d=remDue();if(!d.length){el.style.display='none';return}
+ el.style.display='flex';el.innerHTML=d.slice(0,3).map(t=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%"><span>🔔 <b>${esc(t.text||'Task')}</b> · ${esc(remFmt(t))}</span><button data-act="remgo" data-id="${t.id}">Open</button><button data-act="remsnz" data-id="${t.id}">Snooze 10 min</button><button data-act="remok" data-id="${t.id}">Dismiss</button></div>`).join('')+(d.length>3?`<span>+${d.length-3} more reminders</span>`:'')}
+const remShown=new Set();
+function remPing(){if(isNat()||!window.Notification||Notification.permission!=='granted')return;remDue().forEach(t=>{const k=t.id+t.rem;if(!remShown.has(k)){remShown.add(k);try{new Notification('Reminder',{body:t.text||'Task'})}catch(e){}}})}
+let remBusy=false,remT=null;
+function remSoon(){clearTimeout(remT);remT=setTimeout(()=>remSync(false),2500)}
+async function remSync(ask){const LN=nat('LocalNotifications');if(!LN||remBusy)return;remBusy=true;
+ try{let sc={};try{sc=JSON.parse(localStorage.getItem(REMK)||'{}')}catch(e){}
+  const now=Date.now(),want={};
+  S.tasks.forEach(t=>{if(!t.rem||t.remOff||t.st==='done'||t.st==='del')return;const at=new Date(t.rem).getTime();if(isNaN(at)||at<=now)return;want[remId(t)]={at,body:t.text||'Task'}});
+  const cancel=Object.keys(sc).filter(k=>!want[k]||want[k].at!==sc[k]),add=Object.keys(want).filter(k=>sc[k]!==want[k].at);
+  if(cancel.length)await LN.cancel({notifications:cancel.map(k=>({id:+k}))});
+  const ns={};Object.keys(sc).forEach(k=>{if(!cancel.includes(k))ns[k]=sc[k]});
+  if(add.length){let p=await LN.checkPermissions();if(p.display!=='granted'&&ask)p=await LN.requestPermissions();
+   if(p.display==='granted'){let exact=!!ask;try{const e=await LN.checkExactNotificationSetting();if(e&&e.exact_alarm==='granted')exact=true}catch(e){}
+    await LN.schedule({notifications:add.map(k=>({id:+k,title:'Reminder',body:want[k].body,schedule:{at:new Date(want[k].at),allowWhileIdle:true},isExactNotification:exact}))});add.forEach(k=>{ns[k]=want[k].at})}}
+  localStorage.setItem(REMK,JSON.stringify(ns))}catch(e){}finally{remBusy=false}}
+function remPanel(){const t=S.tasks.find(x=>x.id==remFor);if(!t)return'';const dflt=t.date>=TODAY?t.date:TODAY,d=t.rem?t.rem.slice(0,10):dflt,tm=t.rem?t.rem.slice(11,16):'09:00';
+ return `<div class="tools" style="background:var(--hi);padding:8px;border-radius:6px;align-items:center"><strong>🔔 Reminder</strong><span style="width:100%;color:var(--mut)">${esc(t.text||'Task')}</span><label>Date <input id="remd" type="date" value="${d}" style="padding:4px"></label><label>Time <input id="remt" type="time" value="${tm}" style="padding:4px"></label><button data-act="remq" data-q="1h">In 1 hour</button><button data-act="remq" data-q="tom">Tomorrow 9:00</button><button data-act="remset" class="on">Set reminder</button>${t.rem?'<button data-act="remclr">Remove</button>':''}<button data-act="remclose">Close</button><div id="remm" style="width:100%;color:var(--mut)"></div></div>`}
+function initRem(){remBar();remPing();setInterval(()=>{remBar();remPing()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){remBar();remSync(false)}});if(nat('LocalNotifications'))remSync(false)}
 function vTags(){const its=allItems();
  if(tagSel){const l=its.filter(i=>tagsOf(i.x).includes(tagSel)).sort((a,b)=>a.d.localeCompare(b.d));
-  return `<div class="page"><button data-tag="">← All tags</button><h2 style="margin-top:8px">${esc(tagSel)} (${l.length})</h2>${l.map(i=>`<div class="mini" style="cursor:pointer;white-space:normal" data-date="${i.d}" data-open="${i.d}"><b>${fmt(i.d,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</b> · ${esc(i.k)} — ${esc(i.x)}</div>`).join('')}</div>`}
+  return `<div class="page"><button data-tag="">← All tags</button> <button data-act="tagdelall" data-t="${esc(tagSel)}">${tagArm===tagSel?'Tap again to remove it everywhere':'Remove tag everywhere'}</button><h2 style="margin-top:8px">${esc(tagSel)} (${l.length})</h2>${l.map(i=>`<div class="mini" style="cursor:pointer;white-space:normal" data-date="${i.d}" data-open="${i.d}"><b>${fmt(i.d,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</b> · ${esc(i.k)} — ${esc(i.x)}</div>`).join('')}</div>`}
  const c={};its.forEach(i=>tagsOf(i.x).forEach(t=>c[t]=(c[t]||0)+1));
  const ks=Object.keys(c).sort();
  return `<div class="page"><h2>All tags</h2><div class="tools">${ks.map(t=>`<button data-tag="${esc(t)}">${esc(t)} · ${c[t]}</button>`).join('')||'<span>No tags yet. Type #work, #call, #idea… in a task, appointment or note.</span>'}</div></div>`}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>view==='day'&&initInk(),150)});
-applyTheme();render();initDev();initSync();
+applyTheme();render();initDev();initSync();initRem();
 </script></body></html>
