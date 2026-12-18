@@ -48,7 +48,16 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .mm{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;text-align:center;font-size:12px}
 .mm i{font-style:normal;padding:4px 0;border-radius:3px;cursor:pointer}.mm i.has{background:var(--hi);font-weight:bold}.mm i.today{outline:1px solid var(--acc)}
-.mt{font-weight:bold;color:var(--acc);cursor:pointer;margin-bottom:3px}.mm i.sel{background:var(--acc);color:#fff;font-weight:bold}#remmsg{flex-direction:column;gap:6px;padding:8px 12px;background:var(--acc);color:#fff}#remmsg button{color:#fff;border-color:#fff}
+.mt{font-weight:bold;color:var(--acc);cursor:pointer;margin-bottom:3px}.mm i.sel{background:var(--acc);color:#fff;font-weight:bold}#menubtn{font-size:22px;line-height:1;min-width:44px;min-height:40px;padding:0 10px}
+#menu{position:absolute;left:8px;top:100%;z-index:30;width:270px;max-height:75vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0005;padding:6px}
+#menu button{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:10px 12px;min-height:44px;font-size:15px}
+#menu button:hover{background:var(--hi)}
+#menu .mh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:6px 10px}
+#themeList{padding-left:8px;border-left:3px solid var(--line);margin:0 0 4px 10px}
+.sw{display:inline-flex;width:36px;height:20px;border:2px solid;border-radius:5px;overflow:hidden;vertical-align:middle;margin-right:10px}.sw i{flex:1}
+#tg{flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}#tg input{padding:7px;border:1px solid var(--line);background:transparent;border-radius:6px;flex:1 1 150px;min-width:0}
+.trw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.trw b{min-width:110px}.trw .cnt{color:var(--mut);flex:1}
+#remmsg{flex-direction:column;gap:6px;padding:8px 12px;background:var(--acc);color:#fff}#remmsg button{color:#fff;border-color:#fff}
 .task{gap:3px}.task input{font-size:14px;padding:4px 2px}.task .st{width:28px;min-height:28px;font-size:15px}.task button{padding:0 5px;min-height:28px;min-width:26px;font-size:13px;line-height:1}.task button[data-act="rem"]{font-size:11px;padding:0 4px}.task select{width:56px;min-height:28px;font-size:13px;padding:2px 0}
 #title{text-transform:uppercase}
 .chip{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.chip button{border:0;border-radius:0}.ntitle{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;font-weight:bold;color:var(--acc);font-size:14px;padding:4px 2px;min-width:0}
@@ -58,14 +67,15 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 .wkn{font-size:12px;color:var(--mut);text-align:center;padding-top:6px;cursor:pointer}.mm i.wk{color:var(--mut);font-size:10px}
 .ink-tools{margin:0}.trow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.rtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:start;margin:6px 0}.ink-tools button{font-size:12px;padding:3px 7px;min-height:30px}.ink-tools button span{width:11px!important;height:11px!important}.mm.big i{padding:3px 0;font-size:12px}
 </style></head><body>
-<header><strong id="title"></strong>
+<header><button id="menubtn" data-act="menu" aria-label="Settings menu" title="Settings">☰</button><div id="menu" style="display:none"><div class="mh">Settings</div><button data-act="themes">🖌 Themes ▾</button><div id="themeList" style="display:none"></div><button data-act="theme">🎨 Colors</button><button data-act="tgmgr">🏷 Tags</button><button data-act="imp">📥 Import</button><button data-act="devsync" id="devbtn" style="display:none">🔄 Cal Sync</button><button data-act="bk">💾 Backup</button><button data-act="sy" id="sybtn" style="display:none">☁ Sync</button></div><strong id="title"></strong>
 <div class="tabs" id="tabs"></div>
-<div><button data-nav="-1">‹</button> <button data-nav="0">Today</button> <button data-nav="1">›</button> <button data-act="theme" title="Colors">🎨 Colors</button> <button data-act="imp" title="Import calendar (.ics)">📥 Import</button> <button data-act="devsync" id="devbtn" style="display:none" title="Read the calendar on this device">🔄 Cal Sync</button> <button data-act="bk" title="Backup and restore">💾 Backup</button> <button data-act="sy" id="sybtn" style="display:none" title="Sync between devices">☁ Sync</button><input type="file" id="icsf" accept=".ics,text/calendar" style="display:none"><input type="file" id="bkf" accept=".json,application/json,text/plain" style="display:none"></div>
+<div><button data-nav="-1">‹</button> <button data-nav="0">Today</button> <button data-nav="1">›</button> <input type="file" id="icsf" accept=".ics,text/calendar" style="display:none"><input type="file" id="bkf" accept=".json,application/json,text/plain" style="display:none"></div>
 </header>
 <div id="theme" style="display:none"></div>
 <div id="impmsg" style="display:none"></div>
 <div id="remmsg" style="display:none"></div>
 <div id="bk" style="display:none"></div>
+<div id="tg" style="display:none"></div>
 <div id="sy" style="display:none"></div>
 <div id="banner"><span>Tap a date to move the task there</span><button data-act="cancel">Cancel</button></div>
 <main id="main"></main>
@@ -73,7 +83,7 @@ textarea{color:inherit;font:inherit;width:100%;min-height:70px;background:transp
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 let S={tasks:[],appt:{},notes:{},ink:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fp')||'{}'))}catch(e){}
-S.theme=S.theme||{};S.cal=S.cal||[];S.rec=S.rec||[];S.nn=S.nn||{};S.nh=S.nh||{};S.dtg=S.dtg||{};
+S.theme=S.theme||{};S.cal=S.cal||[];S.rec=S.rec||[];S.nn=S.nn||{};S.nh=S.nh||{};S.dtg=S.dtg||{};S.tagList=S.tagList||['#work','#home','#call','#email','#errand','#idea','#waiting'];
 (()=>{const c={};S.tasks.slice().sort((a,b)=>a.id-b.id).forEach(t=>{if(t.num==null){const k=t.date+t.pri;c[k]=(c[k]||0)+1;t.num=c[k]}})})();
 const saveRaw=()=>{try{localStorage.setItem('fp',JSON.stringify(S))}catch(e){}};const save=()=>{saveRaw();if(typeof syncSoon==='function')syncSoon();if(typeof remSoon==='function')remSoon()};
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -124,6 +134,8 @@ function vYear(){const y=parse(cur).getFullYear();let o=filterBar()+'<div class=
  return o+'</div>'}
 function moveTask(id,d){const t=S.tasks.find(x=>x.id==id);if(t&&d){t.date=d;save()}}
 document.addEventListener('click',e=>{
+ if(!e.target.closest('#menu,#menubtn')){const m=$('#menu');if(m)m.style.display='none'}
+ const mi=e.target.closest('#menu [data-act]');if(mi&&!/^(themes|settheme)$/.test(mi.dataset.act))$('#menu').style.display='none';
  const n=e.target.closest('[data-nav]');
  if(n){pick=null;recOpen=null;const k=+n.dataset.nav;cur=k===0?TODAY:{year:()=>addM(cur,12*k),month:()=>addM(cur,k),week:()=>add(cur,7*k),day:()=>add(cur,k),tags:()=>cur}[view]();return render()}
  const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;pick=null;if(view==='tags')tagSel=null;return render()}
@@ -146,6 +158,16 @@ document.addEventListener('click',e=>{
   else if(act==='remok'){const t=S.tasks.find(x=>x.id==id);if(t){t.remOff=true;save();render()}}
   else if(act==='remsnz'){const t=S.tasks.find(x=>x.id==id);if(t){const x=new Date(Date.now()+600000);t.rem=ymd(x)+'T'+pad(x.getHours())+':'+pad(x.getMinutes());t.remOff=false;save();render()}}
   else if(act==='remgo'){const t=S.tasks.find(x=>x.id==id);if(t){cur=t.date;view='day';render()}}
+  else if(act==='menu'){const m=$('#menu');m.style.display=m.style.display==='block'?'none':'block'}
+  else if(act==='themes'){const l=$('#themeList');if(l.style.display==='none'){showThemes();l.style.display='block'}else l.style.display='none'}
+  else if(act==='settheme'){const th=THEMES[a.dataset.t];if(th){S.theme=Object.assign({},th.v);S.themeName=a.dataset.t;S.themeDark=!!th.dark;save();applyTheme();showThemes();if(view==='day')initInk()}}
+  else if(act==='tgmgr'){const p=$('#tg');if(p.style.display==='none'){tgEdit=null;tgArm=null;showTg();p.style.display='flex'}else p.style.display='none'}
+  else if(act==='tgclose'){$('#tg').style.display='none'}
+  else if(act==='tgadd'){const t=normTag($('#tgn').value);if(!t)return tgMsg('Type a tag name first.');S.tagList=S.tagList||[];if(S.tagList.includes(t))return tgMsg(t+' is already in your list.');S.tagList.push(t);save();showTg();tgMsg('Added '+t+'. It now shows in the # picker.')}
+  else if(act==='tgren'){tgEdit=a.dataset.t;tgArm=null;showTg();const q=$('#tge');if(q)q.focus()}
+  else if(act==='tgsave'){const old=a.dataset.t,nw=normTag($('#tge').value);tgEdit=null;if(nw&&nw!==old){renameTag(old,nw);render();showTg();tgMsg('Renamed '+old+' to '+nw+' everywhere.')}else showTg()}
+  else if(act==='tgcancel'){tgEdit=null;showTg()}
+  else if(act==='tgdel'){const t=a.dataset.t;if(tgArm===t){removeTag(t,null);S.tagList=(S.tagList||[]).filter(x=>x!==t);tgArm=null;save();render();showTg();tgMsg('Deleted '+t+' everywhere.')}else{tgArm=t;showTg();tgMsg('Tap Delete again to remove '+t+' from everything.')}}
   else if(act==='tagsbox'){tagsOpen=!tagsOpen;if(!tagsOpen&&pick==='day')pick=null;render()}
   else if(act==='tagdel'){removeTag(a.dataset.t,cur);render()}
   else if(act==='tagdelall'){const t=a.dataset.t;if(tagArm===t){removeTag(t,null);tagArm=null;tagSel=null}else tagArm=t;render()}
@@ -179,7 +201,7 @@ document.addEventListener('click',e=>{
   else if(act==='pclose'){const v=$('#newt')?$('#newt').value:'';pick=null;render();if($('#newt'))$('#newt').value=v}
   else if(act==='cancel'){moving=null;render()}
   else if(act==='theme'){const p=$('#theme');if(p.style.display==='none'){showTheme();p.style.display='flex'}else p.style.display='none'}
-  else if(act==='resetTheme'){S.theme={};save();applyTheme();showTheme();if(view==='day')initInk()}
+  else if(act==='resetTheme'){S.theme={};S.themeName='classic';S.themeDark=false;save();applyTheme();showTheme();if(view==='day')initInk()}
   else if(act==='rm'){S.tasks=S.tasks.filter(x=>x.id!=id);save();render()}
   else if(act==='addbtn')addTask();
   else if(act==='pen'){penMenu=(!erase&&!hl)?!penMenu:true;erase=false;hl=false;hlMenu=false;render()}else if(act==='penc'){penColor=a.dataset.c;erase=false;hl=false;penMenu=false;render()}else if(act==='era'){erase=true;hl=false;hlMenu=false;penMenu=false;render()}else if(act==='hlt'){hlMenu=hl?!hlMenu:true;hl=true;erase=false;penMenu=false;render()}else if(act==='hlc'){hlColor=a.dataset.c;hl=true;erase=false;hlMenu=false;penMenu=false;render()}
@@ -213,7 +235,7 @@ document.addEventListener('drop',e=>{const d=e.target.closest('[data-date]');if(
 let cv,cx;
 function drawHL(s){const W=cv.width/dpr,H=cv.height/dpr;cx.save();cx.globalAlpha=.4;cx.strokeStyle=s.h;cx.lineWidth=20;cx.lineCap='butt';cx.lineJoin='round';cx.beginPath();s.p.forEach((p,i)=>i?cx.lineTo(p[0]*W,p[1]*H):cx.moveTo(p[0]*W,p[1]*H));cx.stroke();cx.restore()}
 function redraw(extra){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);(S.ink[cur]||[]).forEach(s=>draw(s,0));if(extra)draw(extra,0)}
-function draw(st,a,col){if(!Array.isArray(st)){return st.c?draw(st.p,a,st.c):drawHL(st)}cx.lineCap='round';cx.strokeStyle=col||getComputedStyle(document.body).color;const W=cv.width/dpr,H=cv.height/dpr;
+function draw(st,a,col){if(!Array.isArray(st)){return st.c?draw(st.p,a,st.c):drawHL(st)}cx.lineCap='round';cx.strokeStyle=(col&&col!=='#111111')?col:getComputedStyle(document.body).color;const W=cv.width/dpr,H=cv.height/dpr;
  for(let i=a;i<st.length;i++){const p=st[i],q=st[i-1]||p;cx.lineWidth=1+p[2]*3.2;cx.beginPath();cx.moveTo(q[0]*W,q[1]*H);cx.lineTo(p[0]*W,p[1]*H);cx.stroke()}}
 let dpr=1;
 function initInk(){cv=$('#cv');if(!cv)return;dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;cx=cv.getContext('2d');cx.scale(dpr,dpr);
@@ -229,16 +251,17 @@ function initInk(){cv=$('#cv');if(!cv)return;dpr=window.devicePixelRatio||1;cons
  cv.onpointerup=cv.onpointercancel=()=>{if(st&&st.length>1){(S.ink[cur]=S.ink[cur]||[]).push(hl?{h:hlColor,p:st}:{c:penColor,p:st})}st=null;erasing=false;save()};
 }
 const VARS=[['--paper','Page'],['--bg','Background'],['--ink','Text'],['--acc','Headings & accents']];
-function applyTheme(){VARS.forEach(([v])=>{if(S.theme[v])document.documentElement.style.setProperty(v,S.theme[v]);else document.documentElement.style.removeProperty(v)})}
+const ALLV=['--paper','--bg','--ink','--acc','--line','--mut','--hi'];
+function applyTheme(){ALLV.forEach(v=>{if(S.theme[v])document.documentElement.style.setProperty(v,S.theme[v]);else document.documentElement.style.removeProperty(v)});document.documentElement.style.colorScheme=S.themeDark?'dark':'light'}
 function showTheme(){const cs=getComputedStyle(document.documentElement);$('#theme').innerHTML=VARS.map(([v,n])=>`<label>${n} <input type="color" data-act="col" data-var="${v}" value="${S.theme[v]||cs.getPropertyValue(v).trim()}"></label>`).join('')+'<button data-act="resetTheme">Reset colors</button><button data-act="impclear">Remove imported meetings ('+S.cal.filter(x=>!x.src).length+')</button>'+(S.devOn?'<button data-act="devoff">Stop syncing device calendar</button>':'')}
-document.addEventListener('input',e=>{if(e.target.dataset.act==='col'){S.theme[e.target.dataset.var]=e.target.value;save();applyTheme();if(view==='day')initInk()}});
+document.addEventListener('input',e=>{if(e.target.dataset.act==='col'){S.theme[e.target.dataset.var]=e.target.value;S.themeName='custom';save();applyTheme();if(view==='day')initInk()}});
 const TAG=/#[\p{L}\p{N}_-]+/gu;
 const tagsOf=x=>[...new Set((x.match(TAG)||[]).map(s=>s.toLowerCase()))];
 function allItems(){const o=[];S.tasks.forEach(t=>o.push({d:t.date,k:'Task '+t.pri+t.num,x:t.text}));Object.entries(S.appt).forEach(([k,v])=>{const[d,h]=k.split(' ');o.push({d,k:(h%12||12)+(h<12?'am':'pm'),x:v})});Object.entries(S.notes).forEach(([key,v])=>{const[d,n]=key.split('#');o.push({d,k:n?'Note '+n:'Note',x:v})});S.cal.forEach(c=>o.push({d:c.d,k:'Meeting',x:c.t}));Object.entries(S.nh||{}).forEach(([key,v])=>{const[d,n]=key.split('#');o.push({d,k:'Note title'+(n?' '+n:''),x:v})});Object.entries(S.dtg||{}).forEach(([d,a])=>(a||[]).forEach(t=>o.push({d,k:'Day tag',x:t})));return o.filter(i=>i.x)}
 const dayTags=d=>[...new Set(allItems().filter(i=>i.d===d).flatMap(i=>tagsOf(i.x)))].map(t=>`<button data-tag="${esc(t)}">${esc(t)}</button>`).join('')||'<span style="color:var(--mut)">Type #tags in tasks, appointments or notes</span>';
 const shown=d=>labels(d).filter(([t])=>!tagFilter||tagsOf(t.text).includes(tagFilter));
 function filterBar(){const ks=[...new Set(allItems().flatMap(i=>tagsOf(i.x)))].sort();if(!ks.length)return'';return `<div class="tools" style="margin:0 0 8px"><strong>Filter by tag:</strong><button data-f="" class="${tagFilter?'':'on'}">All</button>${ks.map(t=>`<button data-f="${esc(t)}" class="${t===tagFilter?'on':''}">${esc(t)}</button>`).join('')}</div>`}
-function tagPicker(){const have=[...new Set(allItems().flatMap(i=>tagsOf(i.x)))],def=['#work','#home','#call','#email','#errand','#idea','#waiting'],all=[...new Set([...have,...def])];
+function tagPicker(){const have=[...new Set(allItems().flatMap(i=>tagsOf(i.x)))],def=S.tagList||[],all=[...new Set([...def,...have])];
  return `<div class="tools" style="background:var(--hi);padding:6px;border-radius:6px"><strong>Add tag:</strong>${all.map(t=>`<button data-act="ptag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<input id="newtag" placeholder="new tag" style="width:110px;padding:6px;border:1px solid var(--line);background:transparent;border-radius:6px"><button data-act="ptagnew">Add</button><button data-act="pclose">Done</button></div>`}
 function applyTag(tag){tag=tag.trim().replace(/^#*/,'#').replace(/\s+/g,'-');if(tag==='#')return;const has=x=>tagsOf(x).includes(tag.toLowerCase());
  if(pick==='day'){S.dtg=S.dtg||{};const a=S.dtg[cur]||[],tl=tag.toLowerCase();if(!a.includes(tl))S.dtg[cur]=a.concat(tl);save();render();return}
@@ -327,7 +350,7 @@ function bkLoad(text,mode){let b;try{b=JSON.parse(text)}catch(e){return bkMsg('T
  if(mode==='replace'){const keep=S.cal.filter(x=>x.src==='dev'),dv=S.devOn,lb=S.lastBackup;S=Object.assign({tasks:[],appt:{},notes:{},ink:{},cal:[],theme:{}},d);S.cal=(S.cal||[]).concat(keep);S.devOn=dv;S.lastBackup=lb;S.theme=S.theme||{};save();applyTheme();render();showBk();return bkMsg('Restored your backup from '+(b.saved||'').slice(0,10)+'.')}
  let n=0;const ids=new Set(S.tasks.map(t=>t.id));(d.tasks||[]).forEach(t=>{if(!ids.has(t.id)){S.tasks.push(t);n++}});(d.rec||[]).forEach(x=>{S.rec=S.rec||[];if(!S.rec.some(y=>y.id===x.id)){S.rec.push(x);n++}});
  Object.entries(d.appt||{}).forEach(([k,v])=>{if(v&&!S.appt[k]){S.appt[k]=v;n++}});
- Object.entries(d.notes||{}).forEach(([k,v])=>{if(v&&!S.notes[k]){S.notes[k]=v;n++}});Object.entries(d.nh||{}).forEach(([k,v])=>{S.nh=S.nh||{};if(v&&!S.nh[k]){S.nh[k]=v;n++}});Object.entries(d.dtg||{}).forEach(([k,v])=>{S.dtg=S.dtg||{};const a=S.dtg[k]||[],ad=(v||[]).filter(x=>!a.includes(x));if(ad.length){S.dtg[k]=a.concat(ad);n+=ad.length}});
+ Object.entries(d.notes||{}).forEach(([k,v])=>{if(v&&!S.notes[k]){S.notes[k]=v;n++}});(d.tagList||[]).forEach(x=>{S.tagList=S.tagList||[];if(!S.tagList.includes(x)){S.tagList.push(x);n++}});Object.entries(d.nh||{}).forEach(([k,v])=>{S.nh=S.nh||{};if(v&&!S.nh[k]){S.nh[k]=v;n++}});Object.entries(d.dtg||{}).forEach(([k,v])=>{S.dtg=S.dtg||{};const a=S.dtg[k]||[],ad=(v||[]).filter(x=>!a.includes(x));if(ad.length){S.dtg[k]=a.concat(ad);n+=ad.length}});
  Object.entries(d.ink||{}).forEach(([k,v])=>{if(v&&v.length&&!(S.ink[k]||[]).length){S.ink[k]=v;n++}});
  const have=new Set(S.cal.map(c=>c.d+c.s+c.t));(d.cal||[]).forEach(c=>{if(!have.has(c.d+c.s+c.t)){S.cal.push(c);n++}});
  save();render();showBk();bkMsg(n?'Merged. Added '+n+' things that were missing on this device.':'Nothing new to add: this device already has everything in that backup.')}
@@ -339,7 +362,7 @@ const saveSy=()=>{try{localStorage.setItem('fp_sync',JSON.stringify(SY))}catch(e
 const syMsg=m=>{SY.msg=m;const el=$('#sys');if(el)el.textContent=m};
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length};
-function syRecs(){const r={};S.tasks.forEach(t=>{r['t:'+t.id]=stable(t)});(S.rec||[]).forEach(x=>{r['r:'+x.id]=stable(x)});Object.entries(S.nh||{}).forEach(([k,v])=>{if(v)r['h:'+k]=stable(v)});Object.entries(S.dtg||{}).forEach(([k,v])=>{if(v&&v.length)r['g:'+k]=stable(v)});Object.entries(S.appt).forEach(([k,v])=>{if(v)r['a:'+k]=stable(v)});Object.entries(S.notes).forEach(([k,v])=>{if(v)r['n:'+k]=stable(v)});Object.entries(S.ink).forEach(([k,v])=>{if(v&&v.length)r['i:'+k]=stable(v)});return r}
+function syRecs(){const r={};S.tasks.forEach(t=>{r['t:'+t.id]=stable(t)});(S.rec||[]).forEach(x=>{r['r:'+x.id]=stable(x)});Object.entries(S.nh||{}).forEach(([k,v])=>{if(v)r['h:'+k]=stable(v)});Object.entries(S.dtg||{}).forEach(([k,v])=>{if(v&&v.length)r['g:'+k]=stable(v)});if(S.tagList&&S.tagList.length)r['l:tags']=stable(S.tagList);Object.entries(S.appt).forEach(([k,v])=>{if(v)r['a:'+k]=stable(v)});Object.entries(S.notes).forEach(([k,v])=>{if(v)r['n:'+k]=stable(v)});Object.entries(S.ink).forEach(([k,v])=>{if(v&&v.length)r['i:'+k]=stable(v)});return r}
 function syScan(){const r=syRecs(),now=Date.now(),first=!SY.init,p={};
  for(const k in r){const h=hsh(r[k]),m=SY.meta[k];if(m&&!m.del&&m.h===h)continue;let s=SY.st[k];if(!s||s.h!==h)s=SY.st[k]={h,e:first?1:now};p[k]={v:r[k],del:false,e:s.e}}
  for(const k in SY.meta){const m=SY.meta[k];if(!m.del&&!(k in r)){let s=SY.st[k];if(!s||s.h!=='D')s=SY.st[k]={h:'D',e:first?1:now};p[k]={v:null,del:true,e:s.e}}}
@@ -348,6 +371,7 @@ function syScan(){const r=syRecs(),now=Date.now(),first=!SY.init,p={};
 function syApply(k,v,del){const t=k[0],id=k.slice(2);
  if(t==='t'){const i=S.tasks.findIndex(x=>String(x.id)===id);if(del){if(i>=0)S.tasks.splice(i,1)}else{const o=JSON.parse(v);if(i>=0)S.tasks[i]=o;else S.tasks.push(o)}}
  else if(t==='r'){S.rec=S.rec||[];const i=S.rec.findIndex(x=>x.id===id);if(del){if(i>=0)S.rec.splice(i,1)}else{const o=JSON.parse(v);if(i>=0)S.rec[i]=o;else S.rec.push(o)}}
+ else if(t==='l'){S.tagList=del?[]:JSON.parse(v)}
  else{S.nh=S.nh||{};S.dtg=S.dtg||{};const map={a:S.appt,n:S.notes,i:S.ink,h:S.nh,g:S.dtg}[t];if(del)delete map[id];else map[id]=JSON.parse(v)}}
 async function sbFetch(path,opt={}){const c=SY.cfg,h=Object.assign({apikey:c.key,'Content-Type':'application/json'},opt.headers||{});if(opt.auth!==false&&SY.auth)h.Authorization='Bearer '+SY.auth.access;
  let r;try{r=await fetch(c.url+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined})}catch(e){throw new Error('No internet, the Project URL is not right, or this page is not allowed to connect. (The page hosted inside Claude cannot sync. Use the installed app or your own website.)')}
@@ -448,6 +472,29 @@ async function remSync(ask){const LN=nat('LocalNotifications');if(!LN||remBusy)r
 function remPanel(){const t=S.tasks.find(x=>x.id==remFor);if(!t)return'';const dflt=t.date>=TODAY?t.date:TODAY,d=t.rem?t.rem.slice(0,10):dflt,tm=t.rem?t.rem.slice(11,16):'09:00';
  return `<div class="tools" style="background:var(--hi);padding:8px;border-radius:6px;align-items:center"><strong>🔔 Reminder</strong><span style="width:100%;color:var(--mut)">${esc(t.text||'Task')}</span><label>Date <input id="remd" type="date" value="${d}" style="padding:4px"></label><label>Time <input id="remt" type="time" value="${tm}" style="padding:4px"></label><button data-act="remq" data-q="1h">In 1 hour</button><button data-act="remq" data-q="tom">Tomorrow 9:00</button><button data-act="remset" class="on">Set reminder</button>${t.rem?'<button data-act="remclr">Remove</button>':''}<button data-act="remclose">Close</button><div id="remm" style="width:100%;color:var(--mut)"></div></div>`}
 function initRem(){remBar();remPing();setInterval(()=>{remBar();remPing()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){remBar();remSync(false)}});if(nat('LocalNotifications'))remSync(false)}
+const THEMES={
+ classic:{n:'Classic',v:{}},
+ dark:{n:'Dark',dark:true,v:{'--bg':'#15171c','--paper':'#20232b','--ink':'#e6e3d6','--acc':'#e08a96','--line':'#3a3f4b','--mut':'#9a9684','--hi':'#33384a'}},
+ ocean:{n:'Ocean',v:{'--bg':'#dce7f2','--paper':'#f4f8fc','--ink':'#10263f','--acc':'#1d5fa8','--line':'#b9c9db','--mut':'#5d7389','--hi':'#dbe9f7'}},
+ forest:{n:'Forest',v:{'--bg':'#dde6d8','--paper':'#f6f9f1','--ink':'#1f2e22','--acc':'#2f6b3d','--line':'#bccbb4','--mut':'#66795f','--hi':'#e3edd5'}},
+ rose:{n:'Rose',v:{'--bg':'#eddcdf','--paper':'#fbf3f1','--ink':'#3a1f28','--acc':'#a4244f','--line':'#d9bfc5','--mut':'#8a6b73','--hi':'#f6e2e4'}},
+ amber:{n:'Amber',v:{'--bg':'#efe3cf','--paper':'#fdf8ee','--ink':'#3b2a14','--acc':'#b4531a','--line':'#d8c7a6','--mut':'#86755a','--hi':'#f7ebca'}},
+ graphite:{n:'Graphite',v:{'--bg':'#e4e4e4','--paper':'#ffffff','--ink':'#1b1b1b','--acc':'#444444','--line':'#cfcfcf','--mut':'#777777','--hi':'#eeeeee'}}};
+function showThemes(){const cur=S.themeName||'classic';$('#themeList').innerHTML=Object.entries(THEMES).map(([k,t])=>{const v=t.v,p=v['--paper']||'#fbf7ea',a=v['--acc']||'#7a1f2b',b=v['--bg']||'#e9e2d0';return `<button data-act="settheme" data-t="${k}"><span class="sw" style="background:${p};border-color:${a}"><i style="background:${a}"></i><i style="background:${b}"></i></span>${t.n}${cur===k?' ✓':''}</button>`}).join('')+(cur==='custom'?'<div class="mh">Custom colors in use</div>':'')}
+let tgEdit=null,tgArm=null;
+const tgMsg=m=>{const el=$('#tgm');if(el)el.textContent=m};
+function normTag(s){let t=String(s||'').trim().toLowerCase().replace(/\s+/g,'-').replace(/^#+/,'');t=[...t].filter(c=>/[\p{L}\p{N}_-]/u.test(c)).join('');return t?'#'+t:''}
+function swapTag(x,tag,rep){const lo=x.toLowerCase(),t=tag.toLowerCase(),isC=c=>/[\p{L}\p{N}_-]/u.test(c||'');let out='',i=0;while(i<x.length){if(lo.startsWith(t,i)&&!isC(x[i+t.length])){out+=rep;i+=t.length;continue}out+=x[i];i++}return out}
+function renameTag(old,nw){const t=old.toLowerCase();S.nh=S.nh||{};S.dtg=S.dtg||{};
+ S.tasks.forEach(k=>{if(tagsOf(k.text).includes(t))k.text=swapTag(k.text,t,nw)});
+ for(const m of [S.appt,S.notes,S.nh])Object.keys(m).forEach(k=>{const v=m[k];if(v&&tagsOf(v).includes(t))m[k]=swapTag(v,t,nw)});
+ Object.keys(S.dtg).forEach(d=>{S.dtg[d]=[...new Set(S.dtg[d].map(x=>x===t?nw:x))]});
+ S.tagList=[...new Set((S.tagList||[]).map(x=>x===t?nw:x))];
+ save()}
+function tagCounts(){const c={};allItems().forEach(i=>tagsOf(i.x).forEach(t=>{c[t]=(c[t]||0)+1}));return c}
+function showTg(){const cnt=tagCounts(),ql=S.tagList||[],list=[...new Set([...ql,...Object.keys(cnt)])].sort();
+ const row=t=>tgEdit===t?`<div class="trw"><input id="tge" value="${esc(t)}"><button data-act="tgsave" data-t="${esc(t)}">Save</button><button data-act="tgcancel">Cancel</button></div>`:`<div class="trw"><b>${esc(t)}</b><span class="cnt">${cnt[t]||0} use${(cnt[t]||0)===1?'':'s'}${ql.includes(t)?' · quick tag':''}</span><button data-act="tgren" data-t="${esc(t)}">Rename</button><button data-act="tgdel" data-t="${esc(t)}">${tgArm===t?'Tap again to delete':'Delete'}</button></div>`;
+ $('#tg').innerHTML=`<div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><strong>🏷 Tags</strong><input id="tgn" placeholder="New tag (for example: budget)"><button data-act="tgadd">Add tag</button><button data-act="tgclose">Close</button></div><div id="tgm" style="width:100%;color:var(--mut)">Quick tags show up in the # picker. Renaming or deleting changes every place the tag is used.</div><div style="width:100%;max-height:260px;overflow:auto">${list.map(row).join('')||'<span style="color:var(--mut)">No tags yet.</span>'}</div>`}
 function vTags(){const its=allItems();
  if(tagSel){const l=its.filter(i=>tagsOf(i.x).includes(tagSel)).sort((a,b)=>a.d.localeCompare(b.d));
   return `<div class="page"><button data-tag="">← All tags</button> <button data-act="tagdelall" data-t="${esc(tagSel)}">${tagArm===tagSel?'Tap again to remove it everywhere':'Remove tag everywhere'}</button><h2 style="margin-top:8px">${esc(tagSel)} (${l.length})</h2>${l.map(i=>`<div class="mini" style="cursor:pointer;white-space:normal" data-date="${i.d}" data-open="${i.d}"><b>${fmt(i.d,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</b> · ${esc(i.k)} — ${esc(i.x)}</div>`).join('')}</div>`}
